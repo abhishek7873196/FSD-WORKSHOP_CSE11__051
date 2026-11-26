@@ -1,5 +1,11 @@
 import express from "express";
 import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./db.js";
+import student from "./modules/student.js"; 
+dotenv.config();
+connectDB();
+
 const port=3000;
 const app=express();
 app.use(cors());
@@ -86,6 +92,36 @@ app.post("/login", (req, res) => {
         console.error("error", err.message);
     }
 });
+app.post("/test-db",async(req,res)=>{
+    try{
+        const newStudent=await student.create({
+            name:"Rahul Sharma",
+            email:"rahul.sharma@gmail.com",
+            course:"MERN stack",
+    });
+
+    res.status(201).json({
+        message:"Data inserted successfully!",
+        data:newStudent,
+    });
+    }catch(error){
+        res.status(500).json({
+            message:error.message,
+    });
+    }
+});
+app.get("/get-students",async(req,res)=>{
+    try{
+        const students=await student.find();
+
+        res.status(200).json(students);
+    }catch(error){
+        res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
 app.listen(port,()=>{
     console.log(`server is running on port ${port}`);
 });
