@@ -4,8 +4,7 @@ const departmentSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, unique: true, trim: true },
     description: { type: String, trim: true, default: "" },
-    // the employee who manages this department (assigned later)
-    manager: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", default: null },
+    manager: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }
 );

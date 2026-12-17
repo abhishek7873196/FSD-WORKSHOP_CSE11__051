@@ -19,11 +19,12 @@ export const register = async (req, res) => {
   if (password.length < 6) {
     return res.status(400).json({ message: "Password must be at least 6 characters" });
   }
-  const exists = await User.findOne({ email: email.toLowerCase() });
+
+  const normalizedEmail = email.toLowerCase().trim();
+  const exists = await User.findOne({ email: normalizedEmail });
   if (exists) return res.status(409).json({ message: "Email already registered" });
 
-  // role is NOT taken from the request: public signup is always "employee"
-  const user = await User.create({ name, email, password });
+  const user = await User.create({ name, email: normalizedEmail, password, role: "employee" });
   res.status(201).json({ token: signToken(user._id), user: userResponse(user) });
 };
 
@@ -32,7 +33,8 @@ export const login = async (req, res) => {
   if (!email || !password) {
     return res.status(400).json({ message: "Email and password are required" });
   }
-  const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
+
+  const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
   if (!user || !(await user.matchPassword(password))) {
     return res.status(401).json({ message: "Invalid email or password" });
   }
